@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="alert alert-danger">
+  <h4 class="alert-heading">403 Forbidden</h4>
+  <p>You don't have permission to access this page.</p>
+  <hr>
+  <a class="btn btn-outline-danger" href="{{ url_for('index') }}">Go Home</a>
+</div>
+{% endblock %}

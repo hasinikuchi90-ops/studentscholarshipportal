@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+  <div>
+    <h3 class="mb-0">Admin Panel</h3>
+    <div class="small-muted">Manage scholarship listings and track application statuses.</div>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('admin_new_scholarship') }}">+ New Scholarship</a>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-body">
+        <h5 class="mb-3">Scholarship Listings</h5>
+        <div class="table-responsive">
+          <table class="table align-middle">
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Deadline</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for s in scholarships %}
+                <tr>
+                  <td>
+                    <div class="fw-semibold">{{ s.title }}</div>
+                    <div class="small-muted">{{ s.provider }} • Amount: {{ s.amount }}</div>
+                  </td>
+                  <td><span class="badge text-bg-warning">{{ s.deadline.isoformat() }}</span></td>
+                  <td class="text-nowrap">
+                    <a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin_edit_scholarship', scholarship_id=s.id) }}">Edit</a>
+                    <form class="d-inline" method="post" action="{{ url_for('admin_delete_scholarship', scholarship_id=s.id) }}" onsubmit="return confirm('Delete this scholarship?');">
+                      <button class="btn btn-sm btn-outline-danger">Delete</button>
+                    </form>
+                  </td>
+                </tr>
+              {% else %}
+                <tr><td colspan="3" class="small-muted">No scholarships yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-body">
+        <h5 class="mb-3">Recent Applications</h5>
+        <div class="small-muted mb-2">Update status and add notes.</div>
+        <div class="table-responsive">
+          <table class="table align-middle">
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Scholarship</th>
+                <th>Status</th>
+                <th>Update</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for a in apps %}
+                <tr>
+                  <td>
+                    <div class="fw-semibold">{{ a.student.full_name }}</div>
+                    <div class="small-muted">{{ a.student.email }}</div>
+                  </td>
+                  <td class="small">
+                    <div class="fw-semibold">{{ a.scholarship.title }}</div>
+                    <div class="small-muted">Deadline: {{ a.scholarship.deadline.isoformat() }}</div>
+                  </td>
+                  <td>
+                    <span class="badge text-bg-secondary">{{ a.status }}</span>
+                    <div class="small-muted">Updated: {{ a.updated_at.strftime("%Y-%m-%d %H:%M") }}</div>
+                  </td>
+                  <td style="min-width: 240px;">
+                    <form method="post" action="{{ url_for('admin_update_application', app_id=a.id) }}">
+                      <select class="form-select form-select-sm mb-2" name="status" required>
+                        {% for st in ["Submitted","Under Review","Approved","Rejected"] %}
+                          <option value="{{ st }}" {% if a.status==st %}selected{% endif %}>{{ st }}</option>
+                        {% endfor %}
+                      </select>
+                      <textarea class="form-control form-control-sm mb-2" name="notes" rows="2" placeholder="Notes...">{{ a.notes }}</textarea>
+                      <button class="btn btn-sm btn-primary w-100">Save</button>
+                    </form>
+                  </td>
+                </tr>
+              {% else %}
+                <tr><td colspan="4" class="small-muted">No applications yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

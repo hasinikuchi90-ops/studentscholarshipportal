@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+  <div>
+    <h3 class="mb-0">My Applications</h3>
+    <div class="small-muted">Track your scholarship and financial aid applications.</div>
+  </div>
+  <a class="btn btn-outline-primary" href="{{ url_for('index') }}">Browse Scholarships</a>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>Scholarship</th>
+            <th>Deadline</th>
+            <th>Status</th>
+            <th>Last Update</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in apps %}
+            <tr>
+              <td>
+                <a href="{{ url_for('scholarship_detail', scholarship_id=a.scholarship.id) }}" class="fw-semibold text-decoration-none">
+                  {{ a.scholarship.title }}
+                </a>
+                <div class="small-muted">{{ a.scholarship.provider }}</div>
+              </td>
+              <td><span class="badge text-bg-warning">{{ a.scholarship.deadline.isoformat() }}</span></td>
+              <td>
+                {% if a.status == "Approved" %}
+                  <span class="badge text-bg-success">{{ a.status }}</span>
+                {% elif a.status == "Rejected" %}
+                  <span class="badge text-bg-danger">{{ a.status }}</span>
+                {% elif a.status == "Under Review" %}
+                  <span class="badge text-bg-info">{{ a.status }}</span>
+                {% else %}
+                  <span class="badge text-bg-secondary">{{ a.status }}</span>
+                {% endif %}
+              </td>
+              <td class="small-muted">{{ a.updated_at.strftime("%Y-%m-%d %H:%M") }}</td>
+              <td class="small-muted">{{ (a.notes or "-")[:120] }}{% if a.notes and a.notes|length > 120 %}...{% endif %}</td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="5">
+                <div class="alert alert-info mb-0">
+                  You haven't applied yet. Go to <a href="{{ url_for('index') }}">Scholarships</a> and click Apply.
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
